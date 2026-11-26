@@ -36,35 +36,35 @@
     class:alert-banner--dim={dimmed}
     role="alert"
   >
-    <TriangleAlert size={44} aria-hidden="true" />
+    <TriangleAlert size={28} aria-hidden="true" />
     <span class="alert-banner__text">
       <strong class="alert-banner__event">{top.event}</strong>
-      <span class="alert-banner__until">{formatAlertUntil(top, now)}</span>
+      <span class="alert-banner__until">
+        {formatAlertUntil(top, now)}{#if more > 0}<span class="alert-banner__more"
+            >&nbsp;· +{more} more</span
+          >{/if}
+      </span>
     </span>
-    {#if more > 0}
-      <span class="alert-banner__more">+{more} more</span>
-    {/if}
   </div>
 {/if}
 
 <style>
+  /* Compact card in the header row's left corner; capped short of the centered clock */
   .alert-banner {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 22px;
+    left: var(--space-4, 16px);
+    max-width: calc(50% - 140px);
     z-index: 10000;
-    height: 88px;
     display: flex;
     align-items: center;
     gap: var(--space-3, 12px);
-    padding: 0 var(--space-5, 24px);
+    padding: 10px var(--space-4, 16px);
     box-sizing: border-box;
+    border-radius: 10px;
     background: var(--ember, hsl(28, 90%, 60%));
     color: var(--void, hsl(240, 8%, 4%));
-    /* Read from across the room */
-    font-size: 2.25rem;
-    line-height: 1;
+    line-height: 1.15;
   }
 
   .alert-banner--urgent {
@@ -81,25 +81,29 @@
   }
 
   .alert-banner__text {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+  }
+
+  .alert-banner__event,
+  .alert-banner__until {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .alert-banner__event {
+    font-size: 1.375rem;
     font-weight: var(--weight-bold, 700);
-    margin-right: var(--space-2, 8px);
   }
 
   .alert-banner__until {
+    font-size: 1.0625rem;
     font-weight: var(--weight-medium, 500);
   }
 
   .alert-banner__more {
-    flex-shrink: 0;
     font-weight: var(--weight-semi, 600);
-    font-size: 1.75rem;
   }
 </style>
