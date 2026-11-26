@@ -1082,6 +1082,22 @@ describe('WeatherServer', () => {
       t.server.close();
     });
 
+    it('should drop alerts whose event matches hiddenAlerts, case-insensitively', async () => {
+      const t = setup(
+        okFeatures([
+          nwsFeature({ id: 'rip', event: 'Rip Current Statement' }),
+          nwsFeature({ id: 'surf', event: 'High Surf Advisory' }),
+          nwsFeature({ id: 'flood', event: 'Flood Watch' }),
+        ]),
+        { hiddenAlerts: ['rip current', 'High Surf'] }
+      );
+      await t.server.refresh();
+      await vi.advanceTimersByTimeAsync(0);
+      const data = t.alertPublishes()[0][2] as import('@lensing/types').WeatherAlertsData;
+      expect(data.alerts.map((a) => a.id)).toEqual(['flood']);
+      t.server.close();
+    });
+
     it('should publish on the alerts channel and plugin id, including an empty list', async () => {
       const t = setup(okFeatures([]));
       await t.server.refresh();

@@ -79,7 +79,7 @@ function parseTime(value) {
     const t = Date.parse(value);
     return Number.isNaN(t) ? null : t;
 }
-function transformNwsAlerts(raw, now) {
+function transformNwsAlerts(raw, now, hidden) {
     const features = raw?.features;
     if (!Array.isArray(features))
         throw new Error('NWS response missing features');
@@ -94,6 +94,9 @@ function transformNwsAlerts(raw, now) {
         if (end !== null && end <= now)
             continue;
         const event = p.event ?? 'Alert';
+        const eventLower = event.toLowerCase();
+        if (hidden.some((h) => eventLower.includes(h)))
+            continue;
         const severity = p.severity && p.severity in SEVERITY_RANK ? p.severity : 'Unknown';
         alerts.push({
             id: p.id ?? `${event}-${p.onset ?? ''}`,
@@ -180,6 +183,7 @@ export function createWeatherServer(options) {
     const maxStale_ms = options.maxStale_ms ?? 3600000;
     const alertsEnabled = options.alerts ?? true;
     const alertsInterval_ms = options.alertsInterval_ms ?? 300_000;
+    const hiddenAlerts = (options.hiddenAlerts ?? []).map((h) => h.toLowerCase());
     let alertsTimer = null;
     let alertsStarted = false;
     let alertsStopped = false;
@@ -267,7 +271,7 @@ export function createWeatherServer(options) {
             if (closed)
                 return;
             const data = {
-                alerts: transformNwsAlerts(raw, Date.now()),
+                alerts: transformNwsAlerts(raw, Date.now(), hiddenAlerts),
                 lastUpdated: Date.now(),
             };
             dataBus?.publish(WEATHER_ALERTS_CHANNEL, WEATHER_ALERTS_PLUGIN_ID, data);

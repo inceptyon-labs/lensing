@@ -112,6 +112,15 @@ export const MODULE_SCHEMAS: readonly ModuleSettingsSchema[] = [
           { label: 'Metric (°C)', value: 'metric' },
         ],
       },
+      {
+        key: 'hiddenAlerts',
+        type: 'string',
+        label: 'Hidden Alerts',
+        description:
+          'Comma-separated NWS alert names to ignore; partial names match (e.g. "Rip Current")',
+        default: 'Rip Current, Beach Hazards, High Surf, Small Craft',
+        category: 'widget',
+      },
     ],
   },
   {

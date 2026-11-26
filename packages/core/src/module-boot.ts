@@ -284,6 +284,7 @@ function bootModule(
             ? { lat: Number(values['lat']), lon: Number(values['lon']) }
             : undefined,
         units: (values['units'] as 'imperial' | 'metric') ?? 'imperial',
+        hiddenAlerts: csvToArray(values['hiddenAlerts']),
         dataBus,
         fetchFn: timeoutFetch as never,
       });

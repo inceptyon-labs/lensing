@@ -205,6 +205,7 @@ function bootModule(id, values, deps) {
                     ? { lat: Number(values['lat']), lon: Number(values['lon']) }
                     : undefined,
                 units: values['units'] ?? 'imperial',
+                hiddenAlerts: csvToArray(values['hiddenAlerts']),
                 dataBus,
                 fetchFn: timeoutFetch,
             });

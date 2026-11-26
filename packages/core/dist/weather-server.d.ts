@@ -59,6 +59,8 @@ export interface WeatherServerOptions {
     alerts?: boolean;
     /** NWS alerts poll interval in ms (default: 300000 = 5 min) */
     alertsInterval_ms?: number;
+    /** Drop alerts whose event name contains any of these (case-insensitive), e.g. "Rip Current" */
+    hiddenAlerts?: string[];
     /** Optional data bus to publish weather data after each refresh */
     dataBus?: DataBusInstance;
 }

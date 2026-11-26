@@ -96,6 +96,18 @@ describe('bootEnabledModules', () => {
         expect(modules[0].id).toBe('weather');
         expect(createWeatherServer).toHaveBeenCalledOnce();
     });
+    it('should hide rip current alerts by default and honor a custom hidden list', () => {
+        db.setSetting('weather.enabled', 'true');
+        bootEnabledModules(db, deps);
+        const defaults = vi.mocked(createWeatherServer).mock.calls[0][0].hiddenAlerts;
+        expect(defaults).toContain('Rip Current');
+        db.setSetting('weather.hiddenAlerts', 'Heat Advisory, Fog');
+        bootEnabledModules(db, deps);
+        expect(vi.mocked(createWeatherServer).mock.calls[1][0].hiddenAlerts).toEqual([
+            'Heat Advisory',
+            'Fog',
+        ]);
+    });
     it('should skip disabled modules', () => {
         db.setSetting('weather.enabled', 'false');
         db.setSetting('crypto.enabled', 'true');

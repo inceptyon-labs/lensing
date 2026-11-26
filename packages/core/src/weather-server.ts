@@ -78,6 +78,8 @@ export interface WeatherServerOptions {
   alerts?: boolean;
   /** NWS alerts poll interval in ms (default: 300000 = 5 min) */
   alertsInterval_ms?: number;
+  /** Drop alerts whose event name contains any of these (case-insensitive), e.g. "Rip Current" */
+  hiddenAlerts?: string[];
   /** Optional data bus to publish weather data after each refresh */
   dataBus?: DataBusInstance;
 }
@@ -227,7 +229,7 @@ function parseTime(value: string | null | undefined): number | null {
   return Number.isNaN(t) ? null : t;
 }
 
-function transformNwsAlerts(raw: unknown, now: number): WeatherAlert[] {
+function transformNwsAlerts(raw: unknown, now: number, hidden: string[]): WeatherAlert[] {
   const features = (raw as { features?: Array<{ properties?: NwsProperties }> } | null)?.features;
   if (!Array.isArray(features)) throw new Error('NWS response missing features');
   const alerts: WeatherAlert[] = [];
@@ -239,6 +241,8 @@ function transformNwsAlerts(raw: unknown, now: number): WeatherAlert[] {
     const end = ends ?? expires;
     if (end !== null && end <= now) continue;
     const event = p.event ?? 'Alert';
+    const eventLower = event.toLowerCase();
+    if (hidden.some((h) => eventLower.includes(h))) continue;
     const severity =
       p.severity && p.severity in SEVERITY_RANK ? (p.severity as WeatherAlertSeverity) : 'Unknown';
     alerts.push({
@@ -380,6 +384,7 @@ export function createWeatherServer(options: WeatherServerOptions): WeatherServe
   const maxStale_ms = options.maxStale_ms ?? 3600000;
   const alertsEnabled = options.alerts ?? true;
   const alertsInterval_ms = options.alertsInterval_ms ?? 300_000;
+  const hiddenAlerts = (options.hiddenAlerts ?? []).map((h) => h.toLowerCase());
   let alertsTimer: ReturnType<typeof setInterval> | null = null;
   let alertsStarted = false;
   let alertsStopped = false;
@@ -470,7 +475,7 @@ export function createWeatherServer(options: WeatherServerOptions): WeatherServe
       const raw = await response.json();
       if (closed) return;
       const data: WeatherAlertsData = {
-        alerts: transformNwsAlerts(raw, Date.now()),
+        alerts: transformNwsAlerts(raw, Date.now(), hiddenAlerts),
         lastUpdated: Date.now(),
       };
       dataBus?.publish(WEATHER_ALERTS_CHANNEL, WEATHER_ALERTS_PLUGIN_ID, data);
